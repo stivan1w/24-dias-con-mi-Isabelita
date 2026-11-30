@@ -273,25 +273,16 @@
   </div>
 
   <footer>
-    Hecho con todo mi amor para ti ✨<br>
-    <button class="preview-toggle" id="togglePreview">Modo prueba: Desbloquear todos los días</button>
+    ✨ Hecho con todo mi amor para ti ✨
   </footer>
 
   <script>
-    // =========================================================================
-    // EDITA AQUÍ LOS 24 DÍAS DE TU CALENDARIO
-    // =========================================================================
-    // - imagen: ruta de la foto (ej. "fotos/dia3.jpg"). Si también pones "enlace",
-    //           al tocar la foto la llevará directo a ese link.
-    // - video:  ruta de un video corto en mp4 (ej. "fotos/concierto.mp4") o "".
-    // - premio: texto de vale/regalo o "".
-    // - enlace: link de Spotify, YouTube, etc., o "".
     const dias = [
       {
         dia: 1,
         etiqueta: "✨ Inicio ✨",
         titulo: "Bienvenida a 24 días de nosotros ❤️",
-        mensaje: "Quería que este diciembre fuera especial, así que armé este pequeño calendario solo para ti. Desde hoy y hasta el 24, cada día se va a desbloquear una casilla nueva con recuerdos nuestros, canciones y sorpresas que fui pensando. No vale hacer trampa ni adelantarse… hoy apenas empieza.",
+        mensaje: "Quería que este diciembre fuera especial, así que armé este pequeño calendario solo para ti. Desde hoy y hasta el 24, cada día se va a desbloquear una casilla nueva con recuerdos nuestros, canciones y sorpresas que fui pensando. No se vale hacer trampa ni adelantarse. 🥺❤️",
         imagen: "",
         video: "",
         premio: "",
@@ -320,7 +311,7 @@
       {
         dia: 4,
         etiqueta: "👩🏻‍❤️‍💋‍👨🏻 ChiquiBeso 👩🏻‍❤️‍💋‍👨🏻",
-        titulo: "El primero fue chiquibeso...(Foto de referencia)",
+        titulo: "El primero fue chiquibeso...🥺",
         mensaje: "Un día jueves, después de jugar a las 12, decidí ir por la niña más preciosa a su FES, y ella me recibió con la increíble fortuna de ser besado por ella, el beso más lindo que me habían dado hasta ese momento. 😍",
         imagen: "fotos/dia4.jpg", // <-- Guarda la portada/foto con este nombre
         video: "",
@@ -340,8 +331,8 @@
       {
         dia: 6,
         etiqueta: "👩🏻‍❤️‍👨🏻 Encuentro 👩🏻‍❤️‍👨🏻",
-        titulo: "Hace 3 meses",
-        mensaje: "Hoy hace 3 meses conocí al amor de mi alma, en el cumpleaños de su tío e inmediatamente supe que era mi alma gemela y la niña que había anhelado por tantisimo tiempo. ❤️‍🩹",
+        titulo: "Hace 3 meses 🥺",
+        mensaje: "Hoy hace 3 meses conocí al amor de mi alma, en el cumpleaños de su tío e inmediatamente supe que era mi alma gemela y la niña que había anhelado por tantisimo tiempo. 🥺❤️‍🩹",
         imagen: "",
         video: "fotos/dia6.mp4",
         premio: "",
@@ -562,7 +553,7 @@
 
         card.addEventListener('click', () => {
           if (!unlocked) {
-            alert(`¡Trampa! Este día se desbloquea el ${item.dia} de diciembre ❤️`);
+            alert(`Tramposaa, este día se desbloquea el ${item.dia} de diciembre 😝❤️`);
             return;
           }
           openDay(item);
@@ -634,14 +625,6 @@
     closeModal.addEventListener('click', cerrarVentana);
     modalBackdrop.addEventListener('click', (e) => {
       if (e.target === modalBackdrop) cerrarVentana();
-    });
-
-    document.getElementById('togglePreview').addEventListener('click', (e) => {
-      previewMode = !previewMode;
-      e.target.textContent = previewMode
-        ? 'Modo prueba: ACTIVADO (todos abiertos)'
-        : 'Modo prueba: Desbloquear todos los días';
-      renderCalendar();
     });
 
     for (let i = 0; i < 22; i++) {
