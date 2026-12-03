@@ -196,6 +196,34 @@
       font-weight: 600;
       color: var(--gold);
     }
+    .riddle-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 198, 119, 0.4);
+      padding: 1.2rem;
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+
+    .riddle-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: #160d18;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin: 0.8rem 0;
+      text-align: center;
+      outline: none;
+    }
+
+    .riddle-error {
+      color: #ff7b93;
+      font-size: 0.82rem;
+      margin-top: 0.6rem;
+      display: none;
+    }
 
     .action-btn {
       display: inline-block;
@@ -258,6 +286,13 @@
       <button class="close-btn" id="closeModal">&times;</button>
       <span class="modal-badge" id="modalBadge">Día 1</span>
       <h2 id="modalTitle">Título</h2>
+            <div class="riddle-box" id="riddleBox" style="display:none;">
+        <p id="riddleQuestion" style="margin-bottom:0.4rem; font-weight:600; color:var(--gold);"></p>
+        <input type="text" id="riddleInput" placeholder="Escribe tu respuesta aquí..." autocomplete="off" />
+        <button class="action-btn" id="riddleBtn">Desbloquear sorpresa 🔓</button>
+        <div class="riddle-error" id="riddleError">¡Casi! Esa no es, intenta de nuevo ❤️</div>
+      </div>
+
       
       <!-- Si hay imagen y enlace, al tocar la imagen se abre el enlace -->
       <a class="img-link" id="modalImageLink" target="_blank" style="display:none;">
@@ -282,6 +317,8 @@
         dia: 1,
         etiqueta: "✨ Inicio ✨",
         titulo: "Bienvenida a 24 días de nosotros ❤️",
+        pregunta: "Prueba Secreta",
+        respuesta: "intentoo", 
         mensaje: "Quería que este diciembre fuera especial, así que armé este pequeño calendario solo para ti. Desde hoy y hasta el 24, cada día se va a desbloquear una casilla nueva con recuerdos nuestros, canciones y sorpresas que fui pensando. No se vale hacer trampa ni adelantarse. 🥺❤️",
         imagen: "",
         video: "",
@@ -564,14 +601,63 @@
       });
     }
 
+        const solvedRiddles = JSON.parse(localStorage.getItem('adviento_acertijos') || '[]');
+
+    function normalizarTexto(texto) {
+      return texto
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
     function openDay(item) {
       document.getElementById('modalBadge').textContent = `${item.dia} de Diciembre`;
       document.getElementById('modalTitle').textContent = item.titulo;
-      document.getElementById('modalMessage').textContent = item.mensaje;
 
-      // Manejo de imagen y enlace al hacer clic sobre ella
+      const riddleBox = document.getElementById('riddleBox');
       const imgLink = document.getElementById('modalImageLink');
       const img = document.getElementById('modalImage');
+      const video = document.getElementById('modalVideo');
+      const msg = document.getElementById('modalMessage');
+      const coupon = document.getElementById('modalCoupon');
+
+      // Si el día tiene pregunta secreta y aún no la ha resuelto
+      if (item.pregunta && !solvedRiddles.includes(item.dia)) {
+        imgLink.style.display = 'none';
+        video.style.display = 'none';
+        msg.style.display = 'none';
+        coupon.style.display = 'none';
+
+        riddleBox.style.display = 'block';
+        document.getElementById('riddleQuestion').textContent = item.pregunta;
+        const input = document.getElementById('riddleInput');
+        const errorMsg = document.getElementById('riddleError');
+        input.value = '';
+        errorMsg.style.display = 'none';
+
+        const verificar = () => {
+          if (normalizarTexto(input.value) === normalizarTexto(item.respuesta)) {
+            solvedRiddles.push(item.dia);
+            localStorage.setItem('adviento_acertijos', JSON.stringify(solvedRiddles));
+            openDay(item);
+          } else {
+            errorMsg.style.display = 'block';
+          }
+        };
+
+        document.getElementById('riddleBtn').onclick = verificar;
+        input.onkeypress = (e) => { if (e.key === 'Enter') verificar(); };
+
+        modalBackdrop.classList.add('active');
+        return;
+      }
+
+      // Vista normal del día desbloqueado
+      riddleBox.style.display = 'none';
+      msg.style.display = 'block';
+      msg.textContent = item.mensaje;
+
       if (item.imagen) {
         img.src = item.imagen;
         imgLink.style.display = 'block';
@@ -589,8 +675,6 @@
         imgLink.style.display = 'none';
       }
 
-      // Manejo de video
-      const video = document.getElementById('modalVideo');
       video.pause();
       video.src = '';
       if (item.video) {
@@ -600,8 +684,6 @@
         video.style.display = 'none';
       }
 
-      // Manejo de vale/premio
-      const coupon = document.getElementById('modalCoupon');
       if (item.premio) {
         coupon.textContent = item.premio;
         coupon.style.display = 'block';
