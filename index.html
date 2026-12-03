@@ -224,6 +224,105 @@
       margin-top: 0.6rem;
       display: none;
     }
+    
+        .riddle-hint {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-top: 0.7rem;
+      padding: 8px;
+      background: rgba(243, 198, 119, 0.12);
+      border-radius: 8px;
+      display: none;
+    }
+
+    /* Botón No que se escapa */
+    .runaway-arena {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      margin-top: 0.8rem;
+      overflow: hidden;
+    }
+
+    #btnYes, #btnNo {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.2s ease, left 0.18s ease, top 0.18s ease;
+    }
+
+    #btnYes {
+      left: 28%;
+      background: var(--accent);
+      z-index: 2;
+    }
+
+    #btnNo {
+      left: 72%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Contador en vivo */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 1rem 0;
+    }
+
+    .counter-unit {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(243, 198, 119, 0.35);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .counter-num {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .counter-label {
+      font-size: 0.68rem;
+      opacity: 0.8;
+    }
+
+    /* Sobres misteriosos */
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 1rem 0;
+    }
+
+    .envelope-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(243, 198, 119, 0.4);
+      border-radius: 14px;
+      padding: 1.2rem 0.5rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .envelope-card.chosen {
+      background: rgba(224, 83, 108, 0.25);
+      border-color: var(--gold);
+    }
+
+    .envelope-card.discarded {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
 
     .action-btn {
       display: inline-block;
@@ -286,12 +385,41 @@
       <button class="close-btn" id="closeModal">&times;</button>
       <span class="modal-badge" id="modalBadge">Día 1</span>
       <h2 id="modalTitle">Título</h2>
-            <div class="riddle-box" id="riddleBox" style="display:none;">
+      
+                  <!-- 1. Pregunta secreta con pista a los 3 fallos -->
+      <div class="riddle-box" id="riddleBox" style="display:none;">
         <p id="riddleQuestion" style="margin-bottom:0.4rem; font-weight:600; color:var(--gold);"></p>
         <input type="text" id="riddleInput" placeholder="Escribe tu respuesta aquí..." autocomplete="off" />
-        <button class="action-btn" id="riddleBtn">Desbloquear día 🙊</button>
-        <div class="riddle-error" id="riddleError">Uy no estas ni cerquita, intenta de nuevoo 😝</div>
+        <button class="action-btn" id="riddleBtn">Desbloquear sorpresa 🔓</button>
+        <div class="riddle-error" id="riddleError">¡Casi! Esa no es, intenta de nuevo ❤️</div>
+        <div class="riddle-hint" id="riddleHint"></div>
       </div>
+
+      <!-- 2. Pregunta con botón "No" que se escapa -->
+      <div class="riddle-box" id="runawayBox" style="display:none;">
+        <p id="runawayQuestion" style="font-weight:600; color:var(--gold);"></p>
+        <div class="runaway-arena">
+          <button class="action-btn" id="btnYes">Sí ❤️</button>
+          <button class="action-btn" id="btnNo">No</button>
+        </div>
+      </div>
+
+      <!-- 3. Contador en vivo -->
+      <div id="counterBox" style="display:none;">
+        <div class="counter-grid">
+          <div class="counter-unit"><span class="counter-num" id="cntDays">0</span><span class="counter-label">Días</span></div>
+          <div class="counter-unit"><span class="counter-num" id="cntHours">0</span><span class="counter-label">Horas</span></div>
+          <div class="counter-unit"><span class="counter-num" id="cntMins">0</span><span class="counter-label">Min</span></div>
+          <div class="counter-unit"><span class="counter-num" id="cntSecs">0</span><span class="counter-label">Seg</span></div>
+        </div>
+      </div>
+
+      <!-- 4. Elección de 1 entre 3 sobres -->
+      <div id="envelopesBox" style="display:none;">
+        <p style="font-size:0.85rem; opacity:0.85; margin-bottom:0.4rem;">Elige solo un sobre… ¡el que toques es tu premio!</p>
+        <div class="envelopes-grid" id="envelopesGrid"></div>
+      </div>
+
 
       
       <!-- Si hay imagen y enlace, al tocar la imagen se abre el enlace -->
@@ -317,6 +445,9 @@
         dia: 1,
         etiqueta: "✨ Inicio ✨",
         titulo: "Bienvenida a 24 días de nosotros ❤️",
+        pregunta: "Prueba Secreta",
+        respuesta: "intento1",
+        pista: "pruebafin",
         mensaje: "Quería que este diciembre fuera especial, así que armé este pequeño calendario solo para ti. Desde hoy y hasta el 24, cada día se va a desbloquear una casilla nueva con recuerdos nuestros, canciones y sorpresas que fui pensando. No se vale hacer trampa ni adelantarse. 🥺❤️",
         imagen: "",
         video: "",
@@ -602,7 +733,10 @@
       });
     }
 
-        const solvedRiddles = JSON.parse(localStorage.getItem('adviento_acertijos') || '[]');
+            const solvedRiddles = JSON.parse(localStorage.getItem('adviento_acertijos') || '[]');
+    const acceptedNoDays = JSON.parse(localStorage.getItem('adviento_si') || '[]');
+    const chosenEnvelopes = JSON.parse(localStorage.getItem('adviento_sobres') || '{}');
+    let counterInterval = null;
 
     function normalizarTexto(texto) {
       return texto
@@ -613,29 +747,46 @@
     }
 
     function openDay(item) {
+      clearInterval(counterInterval);
+
+      const titleEl = document.getElementById('modalTitle');
       document.getElementById('modalBadge').textContent = `${item.dia} de Diciembre`;
-      document.getElementById('modalTitle').textContent = item.titulo;
+      titleEl.textContent = item.titulo;
 
       const riddleBox = document.getElementById('riddleBox');
+      const runawayBox = document.getElementById('runawayBox');
+      const counterBox = document.getElementById('counterBox');
+      const envelopesBox = document.getElementById('envelopesBox');
       const imgLink = document.getElementById('modalImageLink');
       const img = document.getElementById('modalImage');
       const video = document.getElementById('modalVideo');
       const msg = document.getElementById('modalMessage');
       const coupon = document.getElementById('modalCoupon');
 
-      // Si el día tiene pregunta secreta y aún no la ha resuelto
-      if (item.pregunta && !solvedRiddles.includes(item.dia)) {
-        imgLink.style.display = 'none';
-        video.style.display = 'none';
-        msg.style.display = 'none';
-        coupon.style.display = 'none';
+      // Ocultar todo antes de evaluar qué toca mostrar
+      riddleBox.style.display = 'none';
+      runawayBox.style.display = 'none';
+      counterBox.style.display = 'none';
+      envelopesBox.style.display = 'none';
+      imgLink.style.display = 'none';
+      video.style.display = 'none';
+      msg.style.display = 'none';
+      coupon.style.display = 'none';
 
+      // CANDADO 1: Pregunta secreta (oculta el título hasta que acierte)
+      if (item.pregunta && !solvedRiddles.includes(item.dia)) {
+        titleEl.style.display = 'none';
         riddleBox.style.display = 'block';
         document.getElementById('riddleQuestion').textContent = item.pregunta;
+
         const input = document.getElementById('riddleInput');
         const errorMsg = document.getElementById('riddleError');
+        const hintMsg = document.getElementById('riddleHint');
+        let intentos = 0;
+
         input.value = '';
         errorMsg.style.display = 'none';
+        hintMsg.style.display = 'none';
 
         const verificar = () => {
           if (normalizarTexto(input.value) === normalizarTexto(item.respuesta)) {
@@ -643,7 +794,12 @@
             localStorage.setItem('adviento_acertijos', JSON.stringify(solvedRiddles));
             openDay(item);
           } else {
+            intentos++;
             errorMsg.style.display = 'block';
+            if (intentos >= 3 && item.pista) {
+              hintMsg.textContent = `💡 Pista: ${item.pista}`;
+              hintMsg.style.display = 'block';
+            }
           }
         };
 
@@ -654,10 +810,101 @@
         return;
       }
 
-      // Vista normal del día desbloqueado
-      riddleBox.style.display = 'none';
-      msg.style.display = 'block';
-      msg.textContent = item.mensaje;
+      // CANDADO 2: Pregunta juguetona con botón "No" que huye
+      if (item.preguntaNo && !acceptedNoDays.includes(item.dia)) {
+        titleEl.style.display = 'block';
+        runawayBox.style.display = 'block';
+        document.getElementById('runawayQuestion').textContent = item.preguntaNo;
+
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        let yesScale = 1;
+        const frasesNo = ["¿Segura? 😳", "Ese botón no sirve", "Nop 🏃‍♂️", "Intenta otra vez", "Error 404", "¡Casi!"];
+
+        btnYes.textContent = item.textoSi || "Sí ❤️";
+        btnYes.style.transform = "translate(-50%, -50%) scale(1)";
+        btnNo.textContent = item.textoNo || "No";
+        btnNo.style.left = "72%";
+        btnNo.style.top = "50%";
+
+        const escapar = (e) => {
+          if (e) e.preventDefault();
+          const randLeft = Math.floor(Math.random() * 65) + 18;
+          const randTop = Math.floor(Math.random() * 60) + 20;
+          btnNo.style.left = randLeft + "%";
+          btnNo.style.top = randTop + "%";
+          btnNo.textContent = frasesNo[Math.floor(Math.random() * frasesNo.length)];
+
+          yesScale += 0.18;
+          btnYes.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
+        };
+
+        btnNo.ontouchstart = escapar;
+        btnNo.onmouseenter = escapar;
+        btnNo.onclick = escapar;
+
+        btnYes.onclick = () => {
+          acceptedNoDays.push(item.dia);
+          localStorage.setItem('adviento_si', JSON.stringify(acceptedNoDays));
+          openDay(item);
+        };
+
+        modalBackdrop.classList.add('active');
+        return;
+      }
+
+      // VISTA NORMAL DEL DÍA DESBLOQUEADO
+      titleEl.style.display = 'block';
+
+      if (item.mensaje) {
+        msg.style.display = 'block';
+        msg.textContent = item.mensaje;
+      }
+
+      // Contador en vivo
+      if (item.fechaContador) {
+        counterBox.style.display = 'block';
+        const inicio = new Date(item.fechaContador).getTime();
+        const actualizarReloj = () => {
+          const diff = Math.max(0, Date.now() - inicio);
+          document.getElementById('cntDays').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+          document.getElementById('cntHours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          document.getElementById('cntMins').textContent = Math.floor((diff / (1000 * 60)) % 60);
+          document.getElementById('cntSecs').textContent = Math.floor((diff / 1000) % 60);
+        };
+        actualizarReloj();
+        counterInterval = setInterval(actualizarReloj, 1000);
+      }
+
+      // 3 Sobres misteriosos
+      if (item.sobres && item.sobres.length === 3) {
+        envelopesBox.style.display = 'block';
+        const envGrid = document.getElementById('envelopesGrid');
+        envGrid.innerHTML = '';
+        const elegido = chosenEnvelopes[item.dia];
+
+        item.sobres.forEach((sobre, idx) => {
+          const card = document.createElement('div');
+          if (elegido === undefined) {
+            card.className = 'envelope-card';
+            card.innerHTML = `<div style="font-size:1.8rem;">✉️</div><div style="font-size:0.8rem; margin-top:4px; color:var(--gold);">Sobre ${idx + 1}</div>`;
+            card.onclick = () => {
+              chosenEnvelopes[item.dia] = idx;
+              localStorage.setItem('adviento_sobres', JSON.stringify(chosenEnvelopes));
+              openDay(item);
+            };
+          } else if (elegido === idx) {
+            card.className = 'envelope-card chosen';
+            card.innerHTML = `<div style="font-size:1.8rem;">🎉</div><div style="font-size:0.75rem; margin-top:4px; color:var(--gold); font-weight:600;">¡Tu premio!</div>`;
+            coupon.textContent = sobre.premio;
+            coupon.style.display = 'block';
+          } else {
+            card.className = 'envelope-card discarded';
+            card.innerHTML = `<div style="font-size:1.8rem;">🔒</div><div style="font-size:0.75rem; margin-top:4px;">Cerrado</div>`;
+          }
+          envGrid.appendChild(card);
+        });
+      }
 
       if (item.imagen) {
         img.src = item.imagen;
@@ -672,8 +919,6 @@
           imgLink.style.cursor = 'default';
         }
         img.onerror = () => { imgLink.style.display = 'none'; };
-      } else {
-        imgLink.style.display = 'none';
       }
 
       video.pause();
@@ -681,15 +926,11 @@
       if (item.video) {
         video.src = item.video;
         video.style.display = 'block';
-      } else {
-        video.style.display = 'none';
       }
 
       if (item.premio) {
         coupon.textContent = item.premio;
         coupon.style.display = 'block';
-      } else {
-        coupon.style.display = 'none';
       }
 
       if (!openedDays.includes(item.dia)) {
@@ -702,6 +943,7 @@
     }
 
     function cerrarVentana() {
+      clearInterval(counterInterval);
       modalBackdrop.classList.remove('active');
       document.getElementById('modalVideo').pause();
     }
