@@ -711,6 +711,7 @@
 
             function isUnlocked(dayNumber) {
       if (previewMode) return true;
+      if (dayNumber >= 10) return false; // <-- Pausa el calendario del día 10 en adelante
       if ([4].includes(dayNumber)) return true; // <-- Abre el día 4 desde ya
       // Suma 2 horas para que cada día se desbloquee a las 11:00 p.m. de la noche anterior
       const now = new Date(Date.now() + 2 * 60 * 60 * 1000);
